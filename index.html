@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Trung Thu Lung Linh</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;font-family:"Segoe UI",sans-serif;background:#000;color:#fff;}
+
+/* ----- Cửa mở ----- */
+.door {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(to right, #b52b27, #ffb347);
+  z-index: 10;
+  transition: transform 2s ease-in-out;
+}
+.left-door { left: 0; transform-origin: left center; }
+.right-door { right: 0; transform-origin: right center; }
+.open { transform: rotateY(90deg); }
+
+/* ----- Thiệp chúc mừng ----- */
+.card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  height: 350px;
+  background: linear-gradient(135deg, #fff7d1, #ffd59e);
+  border-radius: 20px;
+  box-shadow: 0 0 30px rgba(255,223,100,0.6);
+  text-align: center;
+  padding: 40px;
+  opacity: 0;
+  transition: opacity 2s ease-in-out;
+  z-index: 5;
+}
+.card.show { opacity: 1; animation: floatUp 3s 5s forwards; }
+
+.card h1 {
+  color: #b52b27;
+  font-family: "Great Vibes", cursive;
+  font-size: 42px;
+  font-style: italic;
+  margin-bottom: 10px;
+}
+.card p {
+  color: #333;
+  font-size: 20px;
+  margin-top: 10px;
+}
+.signature {
+  position: absolute;
+  bottom: 20px;
+  right: 40px;
+  font-family: "Great Vibes", cursive;
+  font-size: 32px;
+  font-style: italic;
+  color: #b52b27;
+  text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+}
+
+@keyframes floatUp {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -150%) scale(0.8); opacity: 0; }
+}
+
+/* ----- Main scene ----- */
+.main {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at bottom, #1a1a3d, #000);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 2s ease-in-out;
+}
+
+/* ----- Đèn lồng ----- */
+.lantern {
+  position: absolute;
+  bottom: -100px;
+  width: 50px;
+  height: 70px;
+  background: radial-gradient(circle, #ffcc00, #ff6600);
+  border-radius: 50%;
+  animation: floatLantern 12s linear infinite;
+}
+@keyframes floatLantern {
+  from { transform: translateY(0) rotate(0deg); opacity: 1; }
+  to { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+}
+
+/* ----- Lời chúc ----- */
+.wish {
+  position: absolute;
+  bottom: -50px;
+  font-size: 18px;
+  font-style: italic;
+  color: #fffae0;
+  text-shadow: 0 0 8px #ffd700;
+  animation: floatWish 10s linear forwards;
+}
+@keyframes floatWish {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-120vh); opacity: 0; }
+}
+
+/* ----- Ảnh bay lên ----- */
+.floating-img {
+  position: absolute;
+  bottom: -150px;
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  object-fit: cover;
+  animation: floatImg 14s linear infinite;
+  box-shadow: 0 0 15px rgba(255,255,255,0.6);
+}
+@keyframes floatImg {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-120vh); opacity: 0; }
+}
+
+/* ----- Nút nhạc ----- */
+#music-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(255,223,100,0.8);
+  color: #b52b27;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+  z-index: 20;
+  font-weight: bold;
+  transition: background 0.3s;
+}
+#music-btn:hover { background: rgba(255,200,80,1); }
+</style>
+</head>
+<body>
+
+<!-- Cửa -->
+<div class="left-door door"></div>
+<div class="right-door door"></div>
+
+<!-- Thiệp -->
+<div class="card" id="card">
+  <h1>Happy Mid-Autumn Festival!</h1>
+  <p>May the moonlight bring joy, peace, and endless blessings to your heart tonight.</p>
+  <p>Chúc bạn Trung Thu tràn đầy tiếng cười, hạnh phúc và yêu thương bên người thân!</p>
+  <div class="signature">Thế Huy</div>
+</div>
+
+<!-- Main -->
+<div class="main" id="main">
+  <button id="music-btn">🔊 Nhạc</button>
+</div>
+
+<audio id="bgm" loop>
+  <source src="7077876453022.mp3" type="audio/mp3">
+</audio>
+
+<script>
+const leftDoor = document.querySelector('.left-door');
+const rightDoor = document.querySelector('.right-door');
+const card = document.getElementById('card');
+const main = document.getElementById('main');
+const music = document.getElementById('bgm');
+const btn = document.getElementById('music-btn');
+
+const wishes = [
+  "Trăng tròn, lòng trọn vẹn yêu thương!",
+  "Chúc Trung Thu rộn rã tiếng cười và niềm vui!",
+  "Mong mọi điều an lành và hạnh phúc đến với bạn!",
+  "Bánh nướng, trà thơm và tình thân ấm áp!",
+  "Một mùa trăng đầy ánh sáng và hi vọng!"
+];
+
+const imgs = ["img1.png","img2.png","img3.png","img4.png"];
+
+setTimeout(()=>{ leftDoor.classList.add('open'); rightDoor.classList.add('open'); },1000);
+setTimeout(()=>{ card.classList.add('show'); },3000);
+setTimeout(()=>{
+  main.style.opacity=1;
+  createLanterns(30);
+  createImages();
+  createRandomWishes();
+},8000);
+
+/* ----- Đèn lồng ----- */
+function createLanterns(count){
+  for(let i=0;i<count;i++){
+    const l=document.createElement('div');
+    l.classList.add('lantern');
+    l.style.left=Math.random()*100+'vw';
+    l.style.animationDuration=10+Math.random()*5+'s';
+    l.onclick=()=>fireworks(l);
+    main.appendChild(l);
+  }
+}
+
+/* ----- Lời chúc ----- */
+function createRandomWishes(){
+  setInterval(()=>{
+    const w=document.createElement('div');
+    w.classList.add('wish');
+    w.textContent=wishes[Math.floor(Math.random()*wishes.length)];
+    w.style.left=Math.random()*80+'vw';
+    w.style.animationDuration=10+Math.random()*4+'s';
+    main.appendChild(w);
+    setTimeout(()=>w.remove(),14000);
+  },2000);
+}
+
+/* ----- Ảnh cá nhân ----- */
+function createImages(){
+  setInterval(()=>{
+    const img=document.createElement('img');
+    img.src=imgs[Math.floor(Math.random()*imgs.length)];
+    img.classList.add('floating-img');
+    img.style.left=Math.random()*90+'vw';
+    img.style.animationDuration=12+Math.random()*6+'s';
+    main.appendChild(img);
+    setTimeout(()=>img.remove(),16000);
+  },2500);
+}
+
+/* ----- Pháo hoa khi click đèn ----- */
+function fireworks(lantern){
+  for(let i=0;i<15;i++){
+    const spark=document.createElement('div');
+    spark.style.position='absolute';
+    spark.style.width='5px';
+    spark.style.height='5px';
+    spark.style.background='hsl('+(Math.random()*360)+',100%,60%)';
+    spark.style.left=lantern.offsetLeft+25+'px';
+    spark.style.top=lantern.offsetTop+'px';
+    spark.style.borderRadius='50%';
+    spark.style.transition='all 1s ease-out';
+    main.appendChild(spark);
+    setTimeout(()=>{
+      spark.style.transform=`translate(${(Math.random()-0.5)*200}px, ${(Math.random()-0.5)*200}px)`;
+      spark.style.opacity=0;
+    },10);
+    setTimeout(()=>spark.remove(),1000);
+  }
+}
+
+/* ----- Nhạc ----- */
+let playing=false;
+btn.onclick=()=>{
+  if(!playing){
+    music.play();
+    btn.textContent='🔇 Tắt nhạc';
+  }else{
+    music.pause();
+    btn.textContent='🔊 Nhạc';
+  }
+  playing=!playing;
+};
+</script>
+
+</body>
+</html>
